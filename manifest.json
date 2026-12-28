@@ -1,7 +1,7 @@
 {
-  "name": "Word Unscramble",
-  "short_name": "Unscramble",
-  "description": "An accessible word unscramble game that works with screen readers.",
+  "name": "Scrambled Egg",
+  "short_name": "Scrambled Egg",
+  "description": "Scrambled Egg: an accessible word unscramble game that works with screen readers.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
