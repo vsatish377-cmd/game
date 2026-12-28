@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Word Unscramble</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#4b1fa8">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+body{background:var(--color-bg);color:var(--color-text);font-family:var(--font-sans);margin:0;padding:20px;line-height:1.5}
+main{max-width:560px;margin:0 auto}
+h1{font-size:26px;margin:0 0 4px}
+h2{font-size:20px;margin-top:0}
+.sub{color:var(--color-text-secondary);margin:0 0 20px}
+.panel{background:var(--color-bg-secondary);border:1px solid var(--color-border);border-radius:var(--radius-md);padding:20px;margin-bottom:16px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+button{font:inherit;font-size:18px;min-height:48px;padding:10px 18px;border-radius:var(--radius-sm);border:1px solid var(--color-border-strong);background:var(--color-surface);color:var(--color-text);cursor:pointer}
+button:hover{background:var(--color-surface-hover)}
+button.main{background:var(--color-primary);color:var(--color-text-on-primary);border-color:var(--color-primary)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--color-primary);outline-offset:2px}
+.letters{font-family:var(--font-mono);font-size:34px;letter-spacing:10px;font-weight:700;margin:8px 0 4px;word-break:break-all}
+.hint{color:var(--color-text-secondary);margin:0 0 14px}
+.lbl{display:block;font-weight:600;margin-bottom:6px}
+.opt{display:flex;align-items:center;gap:8px;min-height:44px;font-size:18px}
+.opt input{width:22px;height:22px;margin:0}
+#guess{font:inherit;font-size:22px;width:100%;box-sizing:border-box;padding:10px 12px;border-radius:var(--radius-sm);border:1px solid var(--color-border-strong);background:var(--color-bg);color:var(--color-text);margin-bottom:12px}
+.feedback{min-height:28px;font-weight:600;margin-top:12px}
+.score{font-family:var(--font-mono);color:var(--color-text-secondary)}
+fieldset{border:none;padding:0;margin:0 0 16px}
+legend{font-weight:600;margin-bottom:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+[hidden]{display:none!important}
+</style></head>
+<body><main>
+<h1>Word Unscramble</h1>
+<p class="sub">Put the mixed-up letters in the right order. 10 words per game.</p>
+
+<section id="setup" class="panel" aria-labelledby="setupHead">
+<h2 id="setupHead">Choose a level</h2>
+<fieldset><legend>Level</legend>
+<label class="opt"><input type="radio" name="lvl" value="easy" checked> Easy, 4 to 5 letters</label>
+<label class="opt"><input type="radio" name="lvl" value="medium"> Medium, 6 to 7 letters</label>
+<label class="opt"><input type="radio" name="lvl" value="hard"> Hard, 8 or more letters</label>
+</fieldset>
+<div class="row">
+<button id="startBtn" class="main" type="button">Start game</button>
+<button id="soundBtn" type="button" aria-pressed="true">Sound cues: on</button>
+</div>
+<p class="hint" style="margin-top:14px">How to play: listen to the letters, type the word, then press Enter or Check. Each word is worth 10 points. Each hint costs 3 points. You get 3 tries per word.</p>
+</section>
+
+<section id="game" class="panel" hidden aria-labelledby="roundHead">
+<h2 id="roundHead">Word 1 of 10</h2>
+<p id="scoreLine" class="score">Score: 0</p>
+<div id="letters" class="letters" aria-hidden="true"></div>
+<p id="lettersSr" class="sr"></p>
+<p id="hint" class="hint"></p>
+<label class="lbl" for="guess">Your answer</label>
+<input id="guess" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+<div class="row">
+<button id="checkBtn" class="main" type="button">Check</button>
+<button id="repeatBtn" type="button">Read letters again</button>
+<button id="hintBtn" type="button">Hint</button>
+<button id="skipBtn" type="button">Skip</button>
+</div>
+<p id="feedback" class="feedback" role="status" aria-live="polite" aria-atomic="true"></p>
+</section>
+
+<section id="done" class="panel" hidden aria-labelledby="doneHead">
+<h2 id="doneHead" tabindex="-1">Game over</h2>
+<p id="doneText"></p>
+<ul id="doneList"></ul>
+<div class="row"><button id="againBtn" class="main" type="button">Play again</button></div>
+</section>
+</main>
+
+<script>
+const BANK = {
+ easy: [["cloud","Data stored on remote servers"],["email","An electronic message"],["mouse","A pointing device for a computer"],["phone","A device you call people with"],["chair","You sit on it"],["water","You drink it every day"],["train","It runs on rails"],["music","You listen to it"],["plant","It grows in soil"],["lunch","The midday meal"],["clock","It tells the time"],["bread","A baked food made from flour"],["river","Water flowing to the sea"],["smile","A happy face"]],
+ medium: [["server","A computer that serves others on a network"],["router","A device that forwards network traffic"],["laptop","A portable computer"],["coffee","A popular morning drink"],["office","A place where people work"],["planet","Earth is one"],["garden","A place to grow flowers"],["meeting","A gathering to discuss work"],["printer","It puts text on paper"],["monitor","A screen, or to watch closely"],["holiday","A day off work"],["kitchen","The room for cooking"],["teacher","A person who teaches"],["weather","Rain, sun or wind"]],
+ hard: [["keyboard","You type on it"],["password","A secret you use to sign in"],["internet","The global computer network"],["database","An organised store of data"],["calendar","It shows days and months"],["elephant","A large animal with a trunk"],["computer","A machine that runs programs"],["umbrella","It keeps the rain off"],["mountain","Very high land"],["software","Programs that run on hardware"],["firewall","It blocks unwanted network traffic"],["question","Something you ask"],["birthday","The day you were born"],["sunshine","Light from the sun"]]
+};
+const ROUNDS = 10;
+const game = {list:[], i:0, score:0, hints:0, tries:0, mixed:"", log:[], sound:true, busy:false};
+const el = id => document.getElementById(id);
+let audioCtx = null;
+
+function beep(freqs){
+  if(!game.sound) return;
+  try{
+    audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)();
+    let t = audioCtx.currentTime;
+    freqs.forEach(f=>{
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.frequency.value = f; o.connect(g); g.connect(audioCtx.destination);
+      g.gain.setValueAtTime(0.15,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.18);
+      o.start(t); o.stop(t+0.2); t += 0.15;
+    });
+  }catch(e){}
+}
+function shuffleList(a){a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));const tmp=a[k];a[k]=a[j];a[j]=tmp;}return a;}
+function mixWord(w){let m=w,n=0;while(m===w&&n<20){m=shuffleList(w.split("")).join("");n++;}return m;}
+function spell(w){return w.toUpperCase().split("").join(", ");}
+function say(msg){const f=el("feedback");f.textContent="";setTimeout(()=>{f.textContent=msg;},80);}
+function current(){return game.list[game.i];}
+
+function startGame(){
+  const pick=document.querySelector('input[name="lvl"]:checked');
+  const level = pick ? pick.value : "easy";
+  game.list = shuffleList(BANK[level]).slice(0,ROUNDS);
+  game.i=0; game.score=0; game.log=[];
+  el("setup").hidden=true; el("done").hidden=true; el("game").hidden=false;
+  nextWord(true);
+}
+function nextWord(first){
+  game.busy=false;
+  if(game.i>=game.list.length){ endGame(); return; }
+  const w=current()[0];
+  game.mixed=mixWord(w); game.hints=0; game.tries=0;
+  el("roundHead").textContent="Word "+(game.i+1)+" of "+game.list.length;
+  el("scoreLine").textContent="Score: "+game.score;
+  el("letters").textContent=game.mixed.toUpperCase();
+  el("lettersSr").textContent="Letters: "+spell(game.mixed);
+  el("hint").textContent="Clue: "+current()[1]+". "+w.length+" letters.";
+  el("guess").value="";
+  el("guess").focus();
+  say((first?"":"Next word. ")+"Word "+(game.i+1)+" of "+game.list.length+". "+w.length+" letters: "+spell(game.mixed)+". Clue: "+current()[1]+".");
+}
+function moveOn(delay){game.busy=true;game.i++;setTimeout(()=>nextWord(false),delay);}
+function check(){
+  if(game.busy) return;
+  const w=current()[0];
+  const g=el("guess").value.trim().toLowerCase();
+  if(!g){ say("Type your answer first."); el("guess").focus(); return; }
+  if(g===w){
+    const pts=Math.max(2,10-3*game.hints);
+    game.score+=pts; game.log.push([w,"correct",pts]);
+    beep([660,880]);
+    say("Correct! "+w.toUpperCase()+". Plus "+pts+" points. Score "+game.score+".");
+    moveOn(2200);
+  } else {
+    game.tries++;
+    beep([220]);
+    if(game.tries>=3){
+      game.log.push([w,"missed",0]);
+      say("Not quite. The word was "+w.toUpperCase()+", spelled "+spell(w)+".");
+      moveOn(3500);
+    } else {
+      const left=3-game.tries;
+      say("Not quite. "+left+(left===1?" try":" tries")+" left. Letters: "+spell(game.mixed)+".");
+      el("guess").select();
+    }
+  }
+}
+function giveHint(){
+  if(game.busy) return;
+  const w=current()[0];
+  if(game.hints>=w.length-1){ say("No more hints for this word."); return; }
+  game.hints++;
+  say("Hint "+game.hints+": the word starts with "+spell(w.slice(0,game.hints))+". This word is now worth "+Math.max(2,10-3*game.hints)+" points.");
+  el("guess").focus();
+}
+function skipWord(){
+  if(game.busy) return;
+  const w=current()[0];
+  game.log.push([w,"skipped",0]);
+  say("Skipped. The word was "+w.toUpperCase()+".");
+  moveOn(2200);
+}
+function endGame(){
+  el("game").hidden=true; el("done").hidden=false;
+  const right=game.log.filter(r=>r[1]==="correct").length;
+  el("doneText").textContent="You got "+right+" of "+game.list.length+" words. Final score: "+game.score+" out of "+(game.list.length*10)+".";
+  const ul=el("doneList"); ul.innerHTML="";
+  game.log.forEach(r=>{const li=document.createElement("li");li.textContent=r[0].toUpperCase()+": "+r[1]+(r[2]?", "+r[2]+" points":"");ul.appendChild(li);});
+  beep([523,659,784]);
+  el("doneHead").focus();
+}
+el("startBtn").addEventListener("click",startGame);
+el("againBtn").addEventListener("click",()=>{el("done").hidden=true;el("setup").hidden=false;el("startBtn").focus();});
+el("checkBtn").addEventListener("click",check);
+el("hintBtn").addEventListener("click",giveHint);
+el("skipBtn").addEventListener("click",skipWord);
+el("repeatBtn").addEventListener("click",()=>{if(game.busy)return;say("Letters: "+spell(game.mixed)+". Clue: "+current()[1]+".");el("guess").focus();});
+el("guess").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();check();}});
+el("soundBtn").addEventListener("click",()=>{game.sound=!game.sound;el("soundBtn").setAttribute("aria-pressed",String(game.sound));el("soundBtn").textContent="Sound cues: "+(game.sound?"on":"off");});
+if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){});}
+</script>
+</body></html>
